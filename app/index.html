@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>応対記録ミニ管理</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 40px;
+      background: #f7f7f7;
+    }
+    .container {
+      background: white;
+      padding: 24px;
+      border-radius: 8px;
+      max-width: 800px;
+      margin: auto;
+    }
+    input, textarea, button {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      margin-bottom: 16px;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+    button {
+      cursor: pointer;
+    }
+    .record {
+      border: 1px solid #ddd;
+      padding: 12px;
+      margin-top: 8px;
+      border-radius: 4px;
+      background: #fafafa;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>応対記録ミニ管理</h1>
+
+    <h2>登録</h2>
+
+    <label>出願番号</label>
+    <input id="applicationNumber" placeholder="例：2024-123456">
+
+    <label>審査官名</label>
+    <input id="examinerName" placeholder="例：山田 太郎">
+
+    <label>応対内容</label>
+    <textarea id="content" placeholder="応対内容を入力"></textarea>
+
+    <button onclick="createRecord()">登録</button>
+
+    <h2>一覧</h2>
+    <button onclick="loadRecords()">一覧取得</button>
+    <div id="records"></div>
+  </div>
+
+  <script>
+    async function loadRecords() {
+      const res = await fetch('/api/GetRecords');
+      const data = await res.json();
+
+      const area = document.getElementById('records');
+      area.innerHTML = '';
+
+      data.records.forEach(r => {
+        const div = document.createElement('div');
+        div.className = 'record';
+        div.innerHTML = `
+          <strong>出願番号：</strong>${r.applicationNumber}<br>
+          <strong>審査官：</strong>${r.examinerName}<br>
+          <strong>内容：</strong>${r.content}<br>
+          <strong>登録日：</strong>${r.createdAt}
+        `;
+        area.appendChild(div);
+      });
+    }
+
+    async function createRecord() {
+      const body = {
+        applicationNumber: document.getElementById('applicationNumber').value,
+        examinerName: document.getElementById('examinerName').value,
+        content: document.getElementById('content').value
+      };
+
+      const res = await fetch('/api/CreateRecord', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+
+      const data = await res.json();
+      alert(data.message);
+      loadRecords();
+    }
+  </script>
+</body>
+</html>
